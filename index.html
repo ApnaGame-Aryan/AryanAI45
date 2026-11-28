@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ARYAN AI</title>
+<style>
+:root{--bg:#04130e;--bg2:#072419;--card:#0a2f21;--line:#14513a;--em:#34d399;--em2:#10b981;--txt:#e8fff6;--mut:#8fbfaa;--user:#0f6b4b;--warn:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 60% at 50% -10%,#0b3a28 0,var(--bg) 60%);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Noto Sans Devanagari",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 10px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;color:var(--em);font-weight:800}
+h1{font-size:17px;margin:0;letter-spacing:.14em;font-weight:700}
+.sub{font-size:11px;color:var(--mut);margin-top:1px}
+.chip{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:var(--bg2)}
+.chip.on{color:var(--em);border-color:var(--em2)}
+main{flex:1;min-height:0;position:relative}
+.tab{position:absolute;inset:0;display:none;flex-direction:column;padding:0 16px 8px}
+.tab.active{display:flex}
+#chat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px;scroll-behavior:smooth}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;animation:in .18s ease-out}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--user);border-bottom-right-radius:6px}
+.msg.err{border-color:#7f3a1d;color:#fdc9a8}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--em);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px}
+.quick button:active{background:var(--card)}
+.inputrow{display:flex;gap:8px;align-items:center;padding-bottom:6px}
+input,select{width:100%;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--em2)}
+.ib{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--em2);color:#032016;font-size:20px;display:grid;place-items:center}
+.ib.mic{background:var(--card);color:var(--em);border:1px solid var(--em2)}
+.ib.listening{background:var(--em);color:#032016;animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 16px rgba(52,211,153,0)}}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:11px 0 9px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button b{font-size:19px;font-weight:400}
+nav button.active{color:var(--em)}
+.panel{flex:1;min-height:0;overflow-y:auto;padding-bottom:12px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.note span{flex:1;white-space:pre-wrap;word-wrap:break-word}
+.note button{background:none;border:0;color:#f19a8a;font-size:18px;padding:0 2px}
+.empty{color:var(--mut);text-align:center;margin-top:40px}
+label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.row label{margin:0;font-size:15px;color:var(--txt)}
+.sw{appearance:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;border:0;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--em2)}.sw:checked::after{left:23px}
+.btn{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:0;font-size:16px;font-weight:600;background:var(--em2);color:#032016}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.hint.warn{color:var(--warn)}
+h2{font-size:13px;letter-spacing:.12em;color:var(--em);margin:18px 0 0;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">A</div>
+  <div><h1>ARYAN AI</h1><div class="sub" id="sub">Offline assistant</div></div>
+  <div class="chip" id="chip">Offline</div>
+</header>
+
+<main>
+  <section class="tab active" id="tab-chat">
+    <div id="chat" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <div class="inputrow">
+      <input id="prompt" placeholder="कुछ पूछिए या बोलिए…" autocomplete="off" enterkeyhint="send">
+      <button class="ib mic" id="mic" aria-label="Voice">🎙</button>
+      <button class="ib" id="send" aria-label="Send">➤</button>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-notes">
+    <div class="panel">
+      <div id="notes"></div>
+    </div>
+    <div class="inputrow">
+      <input id="noteIn" placeholder="नया नोट लिखें…" autocomplete="off" enterkeyhint="done">
+      <button class="ib" id="noteAdd" aria-label="Add note">＋</button>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <div class="panel">
+      <h2>VOICE</h2>
+      <div class="row"><label for="ttsOn">बोलकर जवाब दें</label><input type="checkbox" class="sw" id="ttsOn"></div>
+      <label for="sttLang">बोलने की भाषा</label>
+      <select id="sttLang"><option value="hi-IN">हिंदी</option><option value="en-IN">English (India)</option></select>
+
+      <h2>ONLINE AI (OPTIONAL)</h2>
+      <div class="hint">बिना key के भी सब ऑफलाइन फीचर चलते हैं। key डालने पर बाकी सवालों का जवाब AI देगा।</div>
+      <label for="provider">Provider</label>
+      <select id="provider">
+        <option value="gemini">Google Gemini (free tier)</option>
+        <option value="openai">OpenAI</option>
+        <option value="groq">Groq</option>
+        <option value="custom">Custom (OpenAI-compatible)</option>
+      </select>
+      <label for="baseUrl">Base URL</label>
+      <input id="baseUrl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <label for="model">Model</label>
+      <input id="model" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <label for="apiKey">API key</label>
+      <input id="apiKey" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="AIza… / sk-…">
+      <div class="hint warn">Key सिर्फ इसी फोन में रहती है। सिर्फ अपने निजी इस्तेमाल के लिए डालें और ऐप किसी और को न दें।</div>
+      <button class="btn" id="saveSet">Save</button>
+      <button class="btn ghost" id="clearChat">Chat साफ़ करें</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="chat" class="active"><b>💬</b>Chat</button>
+  <button data-tab="notes"><b>📝</b>Notes</button>
+  <button data-tab="settings"><b>⚙️</b>Settings</button>
+</nav>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var bridge = window.AndroidBridge || null;
+  var PRESETS = {
+    gemini: { base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+    openai: { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+    groq: { base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+    custom: { base: '', model: '' }
+  };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('aryan_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('aryan_' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var notes = store.get('notes', []);
+  var cfg = store.get('cfg', { tts: true, stt: 'hi-IN', provider: 'gemini', base: PRESETS.gemini.base, model: PRESETS.gemini.model, key: '' });
+  var history = [];
+  var pending = {}, seq = 0, busy = false;
+
+  /* ---------- chat UI ---------- */
+  var chat = $('chat');
+  function add(text, who, cls) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + who + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    chat.appendChild(d);
+    chat.scrollTop = chat.scrollHeight;
+    return d;
+  }
+  function typing() {
+    var d = document.createElement('div');
+    d.className = 'msg bot';
+    d.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+    return d;
+  }
+  function speak(text, lang) {
+    if (!cfg.tts || !bridge) return;
+    try { bridge.speak(text, lang || 'hi'); } catch (e) {}
+  }
+  function aiOn() { return !!(cfg.key && cfg.base && cfg.model); }
+  function refreshChip() {
+    var on = aiOn();
+    $('chip').textContent = on ? 'AI online' : 'Offline';
+    $('chip').className = 'chip' + (on ? ' on' : '');
+    $('sub').textContent = on ? 'Offline + AI assistant' : 'Offline assistant';
+  }
+
+  /* ---------- actions ---------- */
+  function runAction(a) {
+    if (!a) return;
+    if (!bridge) { add('(ये action सिर्फ Android ऐप में चलता है।)', 'bot', 'err'); return; }
+    if (a.type === 'url') bridge.openUrl(a.url);
+    else if (a.type === 'alarm') bridge.setAlarm(a.hour, a.minute, a.message);
+    else if (a.type === 'timer') bridge.setTimer(a.seconds, a.message);
+  }
+
+  /* ---------- online AI ---------- */
+  function askAI(userText) {
+    return new Promise(function (resolve) {
+      if (!bridge) { resolve({ ok: false, text: 'AI सिर्फ Android ऐप में चलता है।' }); return; }
+      var id = ++seq; pending[id] = resolve;
+      var msgs = [{ role: 'system', content: 'You are ARYAN AI, a concise, helpful assistant inside an Android app. Reply in the language the user wrote in (Hindi, Hinglish or English). Keep answers short and practical.' }]
+        .concat(history.slice(-10), [{ role: 'user', content: userText }]);
+      bridge.askAI(id, cfg.base, cfg.key, cfg.model, JSON.stringify(msgs));
+    });
+  }
+  window.onNativeAI = function (id, ok, text) {
+    var r = pending[id]; delete pending[id];
+    if (r) r({ ok: ok, text: text });
+  };
+
+  /* ---------- main handler ---------- */
+  function send(text) {
+    text = (text || '').trim();
+    if (!text || busy) return;
+    $('prompt').value = '';
+    add(text, 'me');
+    var res = AryanEngine.handle(text, { notes: notes, now: new Date() });
+    if (res.changed) { store.set('notes', notes); renderNotes(); }
+    if (!res.unknown) {
+      add(res.reply, 'bot');
+      speak(res.reply, res.lang);
+      runAction(res.action);
+      return;
+    }
+    if (!aiOn()) {
+      var hi = AryanEngine.isHindi(text);
+      var m = hi ? 'यह मैं ऑफलाइन नहीं कर सकता। "मदद" बोलकर देखिए मैं क्या-क्या कर सकता हूँ, या Settings में AI key डालिए।'
+                 : "I can't do that offline. Say \"help\" to see what I can do, or add an AI key in Settings.";
+      add(m, 'bot'); speak(m, hi ? 'hi' : 'en');
+      return;
+    }
+    busy = true;
+    var t = typing();
+    askAI(text).then(function (r) {
+      busy = false; t.remove();
+      if (r.ok) {
+        history.push({ role: 'user', content: text }, { role: 'assistant', content: r.text });
+        add(r.text, 'bot'); speak(r.text, AryanEngine.isHindi(r.text) ? 'hi' : 'en');
+      } else add(r.text, 'bot', 'err');
+    });
+  }
+
+  /* ---------- voice ---------- */
+  var listening = false;
+  window.onNativeSpeechResult = function (text) {
+    listening = false; $('mic').classList.remove('listening');
+    if (text) send(text);
+  };
+  $('mic').onclick = function () {
+    if (!bridge) { add('Voice सिर्फ Android ऐप में चलता है।', 'bot', 'err'); return; }
+    if (listening) return;
+    try { bridge.stopSpeaking(); } catch (e) {}
+    listening = true; $('mic').classList.add('listening');
+    bridge.startListening(cfg.stt);
+  };
+
+  /* ---------- notes tab ---------- */
+  function renderNotes() {
+    var box = $('notes'); box.textContent = '';
+    if (!notes.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'अभी कोई नोट नहीं। नीचे लिखिए या बोलिए "नोट करो …"।'; box.appendChild(e); return; }
+    notes.forEach(function (n, i) {
+      var row = document.createElement('div'); row.className = 'note';
+      var s = document.createElement('span'); s.textContent = (i + 1) + '. ' + n;
+      var b = document.createElement('button'); b.textContent = '✕'; b.setAttribute('aria-label', 'Delete note ' + (i + 1));
+      b.onclick = function () { notes.splice(i, 1); store.set('notes', notes); renderNotes(); };
+      row.appendChild(s); row.appendChild(b); box.appendChild(row);
+    });
+  }
+  function addNote() {
+    var v = $('noteIn').value.trim(); if (!v) return;
+    notes.push(v); store.set('notes', notes); $('noteIn').value = ''; renderNotes();
+  }
+  $('noteAdd').onclick = addNote;
+  $('noteIn').onkeydown = function (e) { if (e.key === 'Enter') addNote(); };
+
+  /* ---------- tabs ---------- */
+  var current = 'chat';
+  function showTab(name) {
+    current = name;
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.id === 'tab-' + name); });
+    document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+  }
+  document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+  window.handleBack = function () {
+    if (current !== 'chat') showTab('chat');
+    else if (bridge) bridge.exitApp();
+  };
+
+  /* ---------- settings ---------- */
+  function loadSettings() {
+    $('ttsOn').checked = !!cfg.tts; $('sttLang').value = cfg.stt;
+    $('provider').value = cfg.provider; $('baseUrl').value = cfg.base; $('model').value = cfg.model; $('apiKey').value = cfg.key;
+  }
+  $('provider').onchange = function () {
+    var p = PRESETS[$('provider').value];
+    if ($('provider').value !== 'custom') { $('baseUrl').value = p.base; $('model').value = p.model; }
+  };
+  $('saveSet').onclick = function () {
+    var base = $('baseUrl').value.trim();
+    if (base && base.indexOf('https://') !== 0) { alert('Base URL https:// से शुरू होना चाहिए।'); return; }
+    cfg = { tts: $('ttsOn').checked, stt: $('sttLang').value, provider: $('provider').value, base: base, model: $('model').value.trim(), key: $('apiKey').value.trim() };
+    store.set('cfg', cfg); refreshChip(); showTab('chat');
+    add(aiOn() ? 'Settings सेव हो गईं। AI चालू है।' : 'Settings सेव हो गईं।', 'bot');
+  };
+  $('ttsOn').onchange = function () { if (!$('ttsOn').checked && bridge) try { bridge.stopSpeaking(); } catch (e) {} };
+  $('clearChat').onclick = function () { chat.textContent = ''; history = []; greet(); showTab('chat'); };
+
+  /* ---------- quick chips + input ---------- */
+  [['🕒 समय', 'समय बताओ'], ['📅 तारीख', 'आज की तारीख'], ['⏱ 5 min टाइमर', '5 मिनट का टाइमर'], ['▶ YouTube', 'YouTube खोलो'], ['🧮 25 × 4', '25 गुणा 4'], ['❓ मदद', 'मदद']]
+    .forEach(function (q) {
+      var b = document.createElement('button'); b.textContent = q[0]; b.onclick = function () { send(q[1]); }; $('quick').appendChild(b);
+    });
+  $('send').onclick = function () { send($('prompt').value); };
+  $('prompt').onkeydown = function (e) { if (e.key === 'Enter') send($('prompt').value); };
+
+  function greet() { add('नमस्ते! मैं ARYAN AI हूँ। समय, हिसाब, नोट्स, अलार्म, टाइमर और वेब सर्च बिना इंटरनेट के भी कर सकता हूँ। "मदद" बोलिए।', 'bot'); }
+
+  loadSettings(); refreshChip(); renderNotes(); greet();
+})();
+</script>
+</body>
+</html>
